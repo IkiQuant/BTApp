@@ -1,0 +1,1 @@
+BT_TASK_TTL = 1 * 24 * 60 * 60  # time to expiry for tasks in seconds
