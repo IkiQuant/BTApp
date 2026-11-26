@@ -1,0 +1,28 @@
+# Miner fair-queue workers (two instances recommended).
+# Install: sudo cp deploy/btapp-miner-worker@.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now btapp-miner-worker@1 btapp-miner-worker@2
+[Unit]
+Description=BTApp miner worker %i (fair per-user queue)
+After=network-online.target redis-server.service dashboard-backtest.service
+Wants=network-online.target
+Requires=redis-server.service
+PartOf=dashboard-backtest.service
+
+[Service]
+Type=simple
+User=admin1
+Group=admin1
+WorkingDirectory=/home/admin1/BTApp
+Environment=HOME=/home/admin1
+Environment=PATH=/home/admin1/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=MINER_WORKER_SLOT=%i
+Environment=BTAPP_WORKER_NAME=btapp_miner_worker_%i
+ExecStart=/home/admin1/venv/bin/python /home/admin1/BTApp/miner_worker.py
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
